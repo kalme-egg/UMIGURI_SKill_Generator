@@ -15,7 +15,7 @@ const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
     {
       "type": "field_number",
       "name": "version",
-      "value": 1,
+      "value": 2,
       "min": 0
     }
   ],
