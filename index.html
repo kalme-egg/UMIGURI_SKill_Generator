@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>UMIGURIスキルジェネレータ</title>
+    <link rel="stylesheet" href="./index.css">
+  </head>
+  <body>
+    <div id="pageContainer">
+      <div id="outputPane">
+        <pre id="generatedCode"><code></code></pre>
+        <div class="file_name_field">
+          <input type="text" title="ファイル名" id="file_name" placeholder="ファイル名" required value="Your_skill" class="file_name">
+          <input type="text" id="file_name_reserved" required value="_0.ucsl" readonly="true" class="file_name_reserved">
+          </div>
+        <a href="#" id="download_a" download="ucsl.ucsl" onclick="ucslDownload()"><button class="download">.ucslをダウンロード</button></a>
+        <br>
+        <a href="#" id="download_block" download="block.json" onclick="blockDownload()"><button class="download">ブロックデータをファイルとして保存</button></a>
+        <div class="upload_block">
+        <button class="download" onclick="blockUpload()" id="upload_block">ファイルからブロックデータを展開</button>
+        <input type="file" class="download" id="upload" accept="application/json">
+        </div>
+        <br>
+        <button id="save_device" onclick="saveDevice()" class="download">セーブスロットに保存</button>
+        <button id="load_device" onclick="loadDevice()" class="download">セーブスロットから読み込み</button>
+        使用するセーブスロット<select id="saveSlot"><option>スロット1</option></select>
+        <br>
+        <br>
+        <button id="slotReset" onclick="slotReset()" class="download">セーブスロットを空にする</button>
+        <p class="title">UMIGURIスキルジェネレータ by kalme.</p>
+        <small>本アプリはUMIGURI開発者及び本家と関係ありません。</small>
+      </div>
+      <div id="blocklyDiv"></div>
+    </div>
+  </body>
+  <script src="https://unpkg.com/blockly/blockly_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/blocks_compressed.js"></script>
+  <script src="https://unpkg.com/blockly/msg/ja.js"></script>
+  <script src="./lang/ja.js"></script>
+  <script src="./src/toolbox.js"></script>
+  <script src="./src/blocks/ucsl.js"></script>
+  <script src="./src/generators/ucsl.js"></script>
+  <script src="./src/serialization.js"></script>
+  <script src="./src/warning.js"></script>
+  <script src="./src/index.js"></script>
+</html>
