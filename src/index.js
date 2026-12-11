@@ -43,6 +43,7 @@ ws.addChangeListener((e) => {
 
 var nowEvent = ""
 ws.addChangeListener((e) => {
+  console.log(e)
   if (
 	e.isUiEvent ||
 	e.type == Blockly.Events.FINISHED_LOADING ||
@@ -50,9 +51,8 @@ ws.addChangeListener((e) => {
   ) {
 	  return;
   }
-  if (e.type == Blockly.Events.CHANGE){
+  if (e.type == Blockly.Events.BLOCK_CHANGE){
     e.group = nowEvent
-    return
   }
   nowEvent = e.group
   validate()
@@ -116,7 +116,10 @@ const loadDevice = () => {useSaveSlot = Number(slotSelection.value);if(window.co
 const slotReset = () => {useSaveSlot = Number(slotSelection.value);if(window.confirm("データは失われます。\nデータを削除して良いですか?\n(配置済みのブロックは消えません。)"))reset(useSaveSlot);reloadSaveSlot();
     validate();runCode()}
 
+var blockValidate = false
 function validate(){
+  if(blockValidate)return
+  blockValidate = true
   const blocks = ws.getTopBlocks(true)
   for (const block of blocks) {
     resetWarn(block)
@@ -127,8 +130,9 @@ function validate(){
       }
   }
   generalValidate(blocks)
+  setTimeout(()=>blockValidate = false,0)
 }
 
 function getValidate(block){
-  return validateContents[block.type] ? validateContents[block.type] : validateContents.Other
+  return validateContents[block.type] ?? validateContents.Other
 }

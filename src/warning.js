@@ -270,6 +270,7 @@ function toDisable(block) {
 }
 
 function generalValidate(blocks) {
+	Blockly.Events.disable()
 	let meta = 0
 	let onStart = 0
 	let onFinish = 0
@@ -301,6 +302,7 @@ function generalValidate(blocks) {
 				break;
 		}
 	}
+	Blockly.Events.enable()
 }
 
 var validateContents = {
