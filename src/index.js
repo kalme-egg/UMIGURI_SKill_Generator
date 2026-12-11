@@ -30,6 +30,7 @@ const runCode = () => {
 };
 
 // Load the initial state from storage and run the code.
+Blockly.Events.setRecordUndo(false)
 load(ws,useSaveSlot);
 validate()
 runCode();
@@ -41,22 +42,26 @@ ws.addChangeListener((e) => {
   reloadSaveSlot()
 });
 
-var nowEvent = ""
+var shouldNotFollowEvent = false
 ws.addChangeListener((e) => {
   if (
 	e.isUiEvent ||
 	e.type == Blockly.Events.FINISHED_LOADING ||
-	ws.isDragging()
+	ws.isDragging()||shouldNotFollowEvent
   ) {
+//    e.setRecordUndo(false)
 	  return;
   }
-  if (e.type == Blockly.Events.CHANGE){
-    e.group = nowEvent
-    return
+  if (e.type == Blockly.Events.BLOCK_CHANGE){
+//    e.setRecordUndo(e.getRecordUndo())
   }
-  nowEvent = e.group
-  validate()
-  runCode();
+  
+  let runWillEnd = undefined
+  clearTimeout(runWillEnd)
+  runWillEnd = setTimeout(()=>{
+    validate()
+    runCode();
+  }, 50)
 });
 
 function ucslDownload() {
@@ -117,6 +122,7 @@ const slotReset = () => {useSaveSlot = Number(slotSelection.value);if(window.con
     validate();runCode()}
 
 function validate(){
+  shouldNotFollowEvent = true
   const blocks = ws.getTopBlocks(true)
   for (const block of blocks) {
     resetWarn(block)
@@ -127,8 +133,9 @@ function validate(){
       }
   }
   generalValidate(blocks)
+  setTimeout(()=>shouldNotFollowEvent = false,10)
 }
 
 function getValidate(block){
-  return validateContents[block.type] ? validateContents[block.type] : validateContents.Other
+  return validateContents[block.type] ?? validateContents.Other
 }
