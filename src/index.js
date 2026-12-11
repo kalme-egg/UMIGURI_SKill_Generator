@@ -30,6 +30,7 @@ const runCode = () => {
 };
 
 // Load the initial state from storage and run the code.
+Blockly.Events.setRecordUndo(false)
 load(ws,useSaveSlot);
 validate()
 runCode();
@@ -41,22 +42,26 @@ ws.addChangeListener((e) => {
   reloadSaveSlot()
 });
 
-var nowEvent = ""
+var shouldNotFollowEvent = false
 ws.addChangeListener((e) => {
-  console.log(e)
   if (
 	e.isUiEvent ||
 	e.type == Blockly.Events.FINISHED_LOADING ||
-	ws.isDragging()
+	ws.isDragging()||shouldNotFollowEvent
   ) {
+//    e.setRecordUndo(false)
 	  return;
   }
   if (e.type == Blockly.Events.BLOCK_CHANGE){
-    e.group = nowEvent
+//    e.setRecordUndo(e.getRecordUndo())
   }
-  nowEvent = e.group
-  validate()
-  runCode();
+  
+  let runWillEnd = undefined
+  clearTimeout(runWillEnd)
+  runWillEnd = setTimeout(()=>{
+    validate()
+    runCode();
+  }, 50)
 });
 
 function ucslDownload() {
@@ -116,10 +121,8 @@ const loadDevice = () => {useSaveSlot = Number(slotSelection.value);if(window.co
 const slotReset = () => {useSaveSlot = Number(slotSelection.value);if(window.confirm("データは失われます。\nデータを削除して良いですか?\n(配置済みのブロックは消えません。)"))reset(useSaveSlot);reloadSaveSlot();
     validate();runCode()}
 
-var blockValidate = false
 function validate(){
-  if(blockValidate)return
-  blockValidate = true
+  shouldNotFollowEvent = true
   const blocks = ws.getTopBlocks(true)
   for (const block of blocks) {
     resetWarn(block)
@@ -130,7 +133,7 @@ function validate(){
       }
   }
   generalValidate(blocks)
-  setTimeout(()=>blockValidate = false,0)
+  setTimeout(()=>shouldNotFollowEvent = false,10)
 }
 
 function getValidate(block){
