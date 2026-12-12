@@ -31,6 +31,8 @@ const runCode = () => {
 
 // Load the initial state from storage and run the code.
 Blockly.Events.setRecordUndo(false)
+Blockly.ShortcutRegistry.registry.unregister("undo");
+Blockly.ShortcutRegistry.registry.unregister("redo");
 load(ws,useSaveSlot);
 validate()
 runCode();
